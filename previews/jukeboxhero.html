@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JukeboxHero preview</title>
+<style>
+/* Sized in rem, and rem follows the frame width, so the preview scales with its card. */
+html { font-size: 2.3vw; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #3f3131; color: #fff; font: 0.8rem/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; height: 100vh; overflow: hidden; display: grid; grid-template-columns: 1fr 1.35fr; gap: 1rem; padding: 1rem 1.1rem; }
+.left { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; }
+.left img { width: 6.4rem; }
+.artist { font-size: 1.05rem; font-weight: 700; }
+.venue { font-size: .7rem; color: #d9c9c9; }
+.on-air { display: inline-flex; align-items: center; gap: .35rem; font-size: .66rem; background: #c43c22; padding: .15rem .55rem; border-radius: 1rem; font-weight: 600; }
+.on-air i { width: .4rem; height: .4rem; border-radius: 50%; background: #fff; animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.now { width: 100%; background: #171212; border-radius: .6rem; padding: .6rem .7rem; text-align: left; }
+.now p { font-size: .62rem; color: #b8a6a6; text-transform: uppercase; letter-spacing: .06em; }
+.now b { display: block; font-size: .85rem; margin-top: .15rem; }
+.eq { display: flex; gap: .15rem; height: 1rem; align-items: flex-end; margin-top: .35rem; }
+.eq i { width: .25rem; background: #e0553a; border-radius: .1rem; animation: eq 1s ease-in-out infinite; }
+@keyframes eq { 0%, 100% { height: .25rem; } 50% { height: 1rem; } }
+.tips { width: 100%; display: flex; justify-content: space-between; background: #171212; border-radius: .6rem; padding: .55rem .7rem; font-size: .7rem; color: #d9c9c9; }
+.tips b { color: #7fd3b0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.tipbtns { width: 100%; display: flex; gap: .35rem; }
+.tipbtns span { flex: 1; text-align: center; background: #171212; border-radius: .5rem; padding: .35rem 0; font-size: .7rem; font-weight: 600; }
+.tipbtns .tipnow { flex: 2.4; background: #56766f; }
+.right { display: flex; flex-direction: column; gap: .55rem; min-height: 0; }
+.head { display: flex; justify-content: space-between; align-items: center; }
+.head h2 { font-size: .95rem; }
+.req { background: #56766f; border-radius: .5rem; padding: .35rem .75rem; font-weight: 600; font-size: .72rem; }
+.queue { position: relative; flex: 1; }
+.song { position: absolute; left: 0; right: 0; height: 2.6rem; display: flex; align-items: center; gap: .6rem; background: #171212; border-radius: .55rem; padding: 0 .7rem; transition: top .7s cubic-bezier(.3,.8,.3,1), box-shadow .4s, opacity .5s; }
+.song .n { width: 1.2rem; color: #b8a6a6; font-variant-numeric: tabular-nums; }
+.song .t b { display: block; font-size: .78rem; }
+.song .t span { font-size: .62rem; color: #b8a6a6; }
+.song .boost { margin-left: auto; font-size: .7rem; font-weight: 700; color: #7fd3b0; white-space: nowrap; }
+.song.hot { box-shadow: 0 0 0 2px #e0553a, 0 .4rem 1.2rem rgba(224, 85, 58, .35); }
+.toast { position: absolute; right: 0; top: -.2rem; background: #7fd3b0; color: #10231c; font-weight: 700; font-size: .72rem; padding: .3rem .7rem; border-radius: 1rem; opacity: 0; transform: translateY(.5rem); transition: opacity .4s, transform .4s; }
+.toast.on { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<section class="left">
+  <img src="img/jbh-logo.webp" alt="JukeboxHero">
+  <span class="on-air"><i></i>LIVE NOW</span>
+  <p class="artist">The Midnight Owls</p>
+  <p class="venue">Friday night · Main stage</p>
+  <div class="now"><p>Now playing</p><b id="now">Neon Highway</b><div class="eq" id="eq"></div></div>
+  <div class="tips"><span>Tips tonight</span><b id="tips">$142</b></div>
+  <div class="tipbtns"><span>$5</span><span>$10</span><span>$20</span><span class="tipnow">Tip the band</span></div>
+</section>
+<section class="right">
+  <div class="head"><h2>Request queue</h2><span class="req">+ Request a song</span></div>
+  <div class="queue" id="queue"><div class="toast" id="toast"></div></div>
+</section>
+<script>
+document.getElementById('eq').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="animation-delay:${(i * 0.09).toFixed(2)}s"></i>`).join('');
+const songs = [
+  { t: 'Golden Hour Drive', a: 'Requested by Sam', b: 20 },
+  { t: 'Paper Lanterns', a: 'Requested by Ana', b: 15 },
+  { t: 'Last Call Serenade', a: 'Requested by Jo', b: 10 },
+  { t: 'Summer in the City Lights', a: 'Requested by Lee', b: 5 },
+  { t: 'Backroads & Bonfires', a: 'Requested by Max', b: 0 },
+];
+const q = document.getElementById('queue');
+const rows = songs.map((s) => {
+  const el = document.createElement('div');
+  el.className = 'song';
+  el.innerHTML = `<span class="n"></span><span class="t"><b>${s.t}</b><span>${s.a}</span></span><span class="boost"></span>`;
+  q.appendChild(el);
+  return { s, el };
+});
+const H = 3.05; // row pitch in rem
+let tips = 142;
+function layout() {
+  rows.sort((x, y) => y.s.b - x.s.b);
+  rows.forEach((r, i) => {
+    r.el.style.top = `${i * H}rem`;
+    r.el.querySelector('.n').textContent = i + 1;
+    r.el.querySelector('.boost').textContent = r.s.b ? `$${r.s.b} boost` : 'Free';
+  });
+  document.getElementById('tips').textContent = `$${tips}`;
+}
+layout();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const toast = document.getElementById('toast');
+async function boost(title, amount, who) {
+  const r = rows.find((x) => x.s.t === title);
+  toast.textContent = `${who} tipped $${amount} 🎸`;
+  toast.classList.add('on');
+  r.el.classList.add('hot');
+  await wait(700);
+  r.s.b += amount; tips += amount; layout();
+  await wait(1600);
+  toast.classList.remove('on'); r.el.classList.remove('hot');
+}
+async function run() {
+  for (;;) {
+    await wait(1500);
+    await boost('Backroads & Bonfires', 30, 'Max');
+    await wait(1400);
+    await boost('Summer in the City Lights', 20, 'Lee');
+    await wait(1400);
+    // Top song plays next: it leaves the queue, and a fresh request joins at the bottom.
+    const top = rows[0];
+    top.el.style.opacity = 0;
+    await wait(500);
+    document.getElementById('now').textContent = top.s.t;
+    rows.push(rows.shift());
+    top.s.t = 'Midnight Train Home'; top.s.a = 'Requested by Rae'; top.s.b = 0;
+    top.el.querySelector('.t b').textContent = top.s.t;
+    top.el.querySelector('.t span').textContent = top.s.a;
+    rows.forEach((r, i) => { r.el.style.transition = r === top ? 'none' : ''; r.el.style.top = `${i * H}rem`; r.el.querySelector('.n').textContent = i + 1; });
+    top.el.querySelector('.boost').textContent = 'Free';
+    await wait(700);
+    top.el.style.transition = ''; top.el.style.opacity = 1;
+    await wait(2500);
+    // Reset quietly for the next loop.
+    const start = [['Golden Hour Drive', 'Sam', 20], ['Paper Lanterns', 'Ana', 15], ['Last Call Serenade', 'Jo', 10], ['Summer in the City Lights', 'Lee', 5], ['Backroads & Bonfires', 'Max', 0]];
+    songs.forEach((s, i) => { [s.t, s.a, s.b] = [start[i][0], `Requested by ${start[i][1]}`, start[i][2]]; });
+    rows.forEach((r) => { r.el.querySelector('.t b').textContent = r.s.t; r.el.querySelector('.t span').textContent = r.s.a; });
+    tips = 142; document.getElementById('now').textContent = 'Neon Highway';
+    layout();
+  }
+}
+run();
+</script>
+</body>
+</html>
