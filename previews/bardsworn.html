@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bardsworn preview</title>
+<style>
+/* Everything is sized in rem, and rem follows the frame width, so the preview scales with its card. */
+html { font-size: 2.3vw; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #14110d; color: #ece3d2; font: 0.8rem/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+.serif { font-family: "Cinzel", "Trajan Pro", Georgia, serif; font-variant: small-caps; letter-spacing: .06em; }
+.gold { color: #d6ac5c; }
+.dim { color: #8f8574; }
+header { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-bottom: 1px solid #2c261d; }
+header img { height: 1.3rem; }
+header .crumb { font-size: .78rem; }
+.live { margin-left: auto; display: flex; align-items: center; gap: .35rem; background: #3a1714; color: #f37b6b; border-radius: .3rem; padding: .15rem .5rem; font-size: .7rem; font-weight: 600; }
+.live i { width: .45rem; height: .45rem; border-radius: 50%; background: #f15b4a; animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+main { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: .8rem; padding: .8rem 1rem 0; min-height: 0; }
+.panel { background: #1b1712; border: 1px solid #2c261d; border-radius: .6rem; padding: .7rem .8rem; overflow: hidden; position: relative; }
+.stream { display: flex; flex-direction: column; justify-content: flex-end; gap: .55rem; }
+.line { opacity: 0; transform: translateY(.6rem); transition: opacity .5s, transform .5s; }
+.line.on { opacity: 1; transform: none; }
+.who { font-size: .68rem; display: flex; align-items: center; gap: .35rem; margin-bottom: .1rem; }
+.who img { width: 1rem; height: 1rem; border-radius: 50%; }
+.who b { color: #d6ac5c; font-weight: 600; }
+.tag { border: 1px solid #5c4a26; color: #d6ac5c; border-radius: 1rem; padding: 0 .4rem; font-size: .58rem; }
+.moment { border-left: 2px solid #d6ac5c; padding-left: .6rem; }
+.moment .art { margin-top: .35rem; height: 6.6rem; border-radius: .4rem; background: #241f18; position: relative; overflow: hidden; display: grid; place-items: center; }
+.moment .art span { color: #d6ac5c; font-size: .7rem; }
+.moment .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
+.moment.painted .art img { opacity: 1; }
+.side { display: flex; flex-direction: column; gap: .8rem; min-height: 0; }
+.tv { flex: 1; display: flex; flex-direction: column; gap: .45rem; }
+.tv .h { font-size: .62rem; }
+.screen { flex: 1; border-radius: .4rem; overflow: hidden; position: relative; background: #000; }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s; }
+.screen img.on { opacity: 1; }
+.cap { font-size: .7rem; }
+.scene .h { font-size: .62rem; }
+.scene h3 { font-size: .95rem; font-weight: 600; margin: .15rem 0; }
+.dock { margin: .7rem auto .8rem; display: flex; align-items: center; gap: .7rem; background: #1b1712; border: 1px solid #5a2a22; border-radius: 2rem; padding: .35rem .45rem .35rem .9rem; }
+.bars { display: flex; align-items: center; gap: .12rem; height: 1.2rem; }
+.bars i { width: .14rem; background: #f15b4a; border-radius: .1rem; animation: wave 0.9s ease-in-out infinite; }
+@keyframes wave { 0%, 100% { height: .25rem; } 50% { height: 1.1rem; } }
+.btn { background: #d6ac5c; color: #1b1407; border-radius: 2rem; padding: .35rem .8rem; font-weight: 600; font-size: .72rem; }
+</style>
+</head>
+<body>
+<header>
+  <img src="img/bw-mark.svg" alt="">
+  <span class="serif gold" style="font-size:.95rem">Bardsworn</span>
+  <span class="dim crumb">/ The Drowned Bell · Session 7</span>
+  <span class="live"><i></i>LIVE <span id="clock">1:24</span></span>
+</header>
+<main>
+  <section class="panel stream" id="stream"></section>
+  <aside class="side">
+    <div class="panel scene">
+      <p class="serif gold h">Current scene</p>
+      <h3 class="serif" id="scene">The Gilded Flagon</h3>
+      <p class="dim" id="mood" style="font-size:.66rem">Firelight, rain on the shutters</p>
+    </div>
+    <div class="panel tv">
+      <p class="serif gold h">On the TV now</p>
+      <div class="screen" id="screen">
+        <img src="img/tavern.webp" class="on" alt="">
+        <img src="img/stranger.webp" alt="">
+        <img src="img/drake.webp" alt="">
+        <img src="img/crit.webp" alt="">
+      </div>
+      <p class="cap" id="cap">Back at the Gilded Flagon</p>
+    </div>
+  </aside>
+</main>
+<div class="dock">
+  <span id="t" style="font-variant-numeric:tabular-nums">1:24</span>
+  <span class="bars"></span>
+  <span style="color:#f37b6b;font-size:.66rem">● Recording</span>
+  <span class="btn">✦ Illustrate that!</span>
+</div>
+<script>
+document.querySelector('.bars').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="animation-delay:${(i * 0.07).toFixed(2)}s"></i>`).join('');
+const P = { DM: null, Thorne: 'img/p-thorne.webp', Wren: 'img/p-wren.webp', Isolde: 'img/p-isolde.webp' };
+const script = [
+  { who: 'DM', tag: 'Narration', text: 'A hooded stranger slides a map across the table. "You rang the bell."', screen: 1, cap: 'The stranger at the Flagon' },
+  { who: 'Wren', text: 'I check the map for traps. And pockets.' },
+  { who: 'DM', tag: 'Narration', text: 'Beneath the lighthouse, bones stir. A drake of bone uncoils from the dark.', screen: 2, cap: 'The bone drake rises', scene: ['The Ossuary Hall', 'Green ghostfire, deep shadows'] },
+  { who: 'Thorne', tag: 'Rules talk', text: 'I charge and swing. That’s a natural twenty!' },
+  { moment: 'Thorne’s Radiant Smite', text: 'The wing shatters into a storm of bone.', screen: 3, cap: 'Thorne’s Radiant Smite' },
+  { who: 'Isolde', text: 'Fire bolt, straight into the skull while it’s reeling.' },
+];
+const stream = document.getElementById('stream');
+const shots = [...document.querySelectorAll('#screen img')];
+const show = (i, cap) => { shots.forEach((s, k) => s.classList.toggle('on', k === i)); document.getElementById('cap').textContent = cap; };
+let secs = 84;
+setInterval(() => { secs++; const t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; document.getElementById('t').textContent = t; document.getElementById('clock').textContent = t; }, 1000);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function run() {
+  for (;;) {
+    stream.innerHTML = '';
+    show(0, 'Back at the Gilded Flagon');
+    document.getElementById('scene').textContent = 'The Gilded Flagon';
+    document.getElementById('mood').textContent = 'Firelight, rain on the shutters';
+    await wait(900);
+    for (const s of script) {
+      const el = document.createElement('div');
+      el.className = 'line' + (s.moment ? ' moment' : '');
+      el.innerHTML = s.moment
+        ? `<p class="serif gold" style="font-size:.72rem">◆ ${s.moment} <span class="dim" style="font-variant:normal;letter-spacing:0">· Critical hit</span></p><p style="font-style:italic">${s.text}</p><div class="art"><span>Painting this moment…</span><img src="img/crit.webp" alt=""></div>`
+        : `<div class="who">${P[s.who] ? `<img src="${P[s.who]}" alt="">` : ''}<b>${s.who}</b>${s.tag ? `<span class="tag">${s.tag}</span>` : ''}</div><p>${s.text}</p>`;
+      stream.appendChild(el);
+      el.classList.add('on'); // measure at full size, then replay the entrance
+      while (stream.children.length > 1 && stream.scrollHeight > stream.clientHeight) stream.firstChild.remove();
+      el.classList.remove('on');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+      if (s.scene) { document.getElementById('scene').textContent = s.scene[0]; document.getElementById('mood').textContent = s.scene[1]; }
+      if (s.moment) { await wait(1600); el.classList.add('painted'); }
+      if (s.screen) { await wait(600); show(s.screen, s.cap); }
+      await wait(2000);
+    }
+    await wait(2500);
+  }
+}
+run();
+</script>
+</body>
+</html>
