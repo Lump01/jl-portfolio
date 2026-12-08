@@ -22,4 +22,4 @@ npx serve .   # or: python3 -m http.server
 
 ## Deploy
 
-Any static host works (Netlify, GitHub Pages, Cloudflare Pages): publish the repository root.
+GitHub Pages: `.github/workflows/pages.yml` publishes the site on every push to `main` (custom domain in `CNAME`). Any other static host works too: publish the repository root.
