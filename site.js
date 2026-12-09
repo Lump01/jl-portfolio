@@ -160,7 +160,7 @@ if (form) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: d.get('name'), email: d.get('email'), topic: 'Portfolio', message: d.get('message'),
-          company: d.get('company'), site: 'portfolio', turnstileToken: d.get('cf-turnstile-response') || '',
+          site: 'portfolio', turnstileToken: d.get('cf-turnstile-response') || '',
         }),
       });
       const out = await res.json().catch(() => ({}));

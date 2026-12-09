@@ -160,7 +160,6 @@ h3 { font-size: 19px; font-weight: 650; }
 .form input, .form textarea { width: 100%; background: rgba(6, 8, 13, .8); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; font: 15px var(--sans); transition: border-color .15s, box-shadow .15s; }
 .form textarea { resize: vertical; min-height: 140px; }
 .form input:focus, .form textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(94, 234, 212, .15); }
-.form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-status { font-size: 14px; min-height: 1.4em; }
 
 .form-status a { color: inherit; }
